@@ -213,7 +213,7 @@ public abstract class AbstractAttributionMojo extends AbstractMojo {
                 }
             } catch (IOException e) {
                 throw new MojoExecutionException(
-                        "Failed to read patterns from the exlucsionPatternFile " + exclusionPatternsFile.getAbsolutePath(), e);
+                        "Failed to read patterns from the exclusionPatternsFile " + exclusionPatternsFile.getAbsolutePath(), e);
             }
         }
     }
