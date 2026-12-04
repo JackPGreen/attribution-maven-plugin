@@ -130,7 +130,10 @@ public abstract class AbstractAttributionMojo extends AbstractMojo {
     protected AttribResourceResolver resourceResolver;
 
     public void execute() throws MojoExecutionException, MojoFailureException {
-        if (skip) {
+        if ("pom".equals(project.getPackaging())) {
+            getLog().info("Skipping the plugin execution - only executes for non-pom packages");
+            return;
+        } else if (skip) {
             getLog().info("Skipping the plugin execution");
             // try to create the output file even when the plugin execution is skipped
             if (outputFile != null && !outputFile.exists()) {
