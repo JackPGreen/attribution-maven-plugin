@@ -17,9 +17,8 @@ import java.util.Set;
 /**
  * Generates an aggregated attribution file for a (possibly) multi-module project.
  */
-@Mojo(name = "aggregate", defaultPhase = LifecyclePhase.PROCESS_RESOURCES,
-        aggregator = true, requiresDependencyCollection = ResolutionScope.COMPILE_PLUS_RUNTIME,
-        requiresDependencyResolution = ResolutionScope.TEST,
+@Mojo(name = "aggregate", defaultPhase = LifecyclePhase.GENERATE_SOURCES,
+        aggregator = true, requiresDependencyResolution = ResolutionScope.COMPILE_PLUS_RUNTIME,
         threadSafe = true)
 public class AggregateAttributionMojo extends AbstractAttributionMojo {
 
