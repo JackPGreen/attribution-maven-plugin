@@ -197,7 +197,7 @@ public abstract class AbstractAttributionMojo extends AbstractMojo {
 
     private void prepareExclusionPatterns(final AttributionContext context) throws MojoExecutionException {
         if (exclusionPatterns != null && !exclusionPatterns.isEmpty()) {
-            context.exclusionPatterns.addAll(exclusionPatterns);
+            exclusionPatterns.stream().map(Pattern::compile).forEach(context.exclusionPatterns::add);
         }
 
         if (exclusionPatternsFile != null && exclusionPatternsFile.isFile()) {
@@ -207,7 +207,7 @@ public abstract class AbstractAttributionMojo extends AbstractMojo {
                 String line;
                 while (null != (line = reader.readLine())) {
                     if (!line.isEmpty()) {
-                        context.exclusionPatterns.add(line);
+                        context.exclusionPatterns.add(Pattern.compile(line));
                         getLog().debug("Added exclusionPattern '" + line + "'");
                     }
                 }
@@ -322,9 +322,8 @@ public abstract class AbstractAttributionMojo extends AbstractMojo {
         }
     }
 
-    private boolean isExcluded(AttributionContext context, String copyrightStr) {
-        for (String patternStr : context.exclusionPatterns) {
-            Pattern p = Pattern.compile(patternStr);
+    private static boolean isExcluded(AttributionContext context, String copyrightStr) {
+        for (Pattern p : context.exclusionPatterns) {
             if (p.matcher(copyrightStr).find()) {
                 return true;
             }
