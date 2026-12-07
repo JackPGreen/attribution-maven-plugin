@@ -30,6 +30,7 @@ jobs:
     - uses: hazelcast/maven-release-tooling/release@main
       with:
         next-snapshot-version: ${{ inputs.next-snapshot-version }}
+        release-files: '**/target/attribution-maven-plugin*.jar'
       env:
         MAVEN_ARGS: --activate-profiles release 
         MAVEN_USERNAME: ${{ secrets.SONATYPE_OSS_USERNAME }}
