@@ -25,6 +25,7 @@ import org.apache.maven.project.ProjectBuildingRequest;
 import org.codehaus.plexus.logging.AbstractLogEnabled;
 import org.eclipse.aether.RepositorySystem;
 import org.eclipse.aether.RepositorySystemSession;
+import org.eclipse.aether.artifact.DefaultArtifact;
 import org.eclipse.aether.resolution.ArtifactRequest;
 import org.eclipse.aether.resolution.ArtifactResult;
 
@@ -43,15 +44,21 @@ public final class AttribResourceResolver extends AbstractLogEnabled {
 
     /**
      * The classifier for sources.
+     *
+     * @see <a href="https://maven.apache.org/plugins/maven-source-plugin/jar-mojo.html#classifier-1">Source</a>
      */
     public static final String SOURCES_CLASSIFIER = "sources";
 
+    private final RepositorySystem repoSystem;
+
     @Inject
-    private RepositorySystem repoSystem;
+    public AttribResourceResolver(RepositorySystem repoSystem) {
+        this.repoSystem = repoSystem;
+    }
 
     public File resolveSourceFromArtifact(ProjectBuildingRequest projectBuildingRequest, MavenProject project, Artifact a) {
-        org.eclipse.aether.artifact.Artifact artifact = new org.eclipse.aether.artifact.DefaultArtifact(a.getGroupId(),
-                a.getArtifactId(), SOURCES_CLASSIFIER, "jar", a.getVersion());
+        org.eclipse.aether.artifact.Artifact artifact =
+                new DefaultArtifact(a.getGroupId(), a.getArtifactId(), computeSourcesClassifier(a), "jar", a.getVersion());
         ArtifactRequest req = new ArtifactRequest(artifact, project.getRemoteProjectRepositories(), null);
         try {
             RepositorySystemSession repoSession = projectBuildingRequest.getRepositorySession();
@@ -66,4 +73,15 @@ public final class AttribResourceResolver extends AbstractLogEnabled {
         return null;
     }
 
+    private static String computeSourcesClassifier(Artifact a) {
+        // If classifier already present, compute "sources" variant of it
+        if (a.hasClassifier()) {
+            // Maven source plugin classifier pattern implementation
+            // https://github.com/apache/maven-source-plugin/blob/maven-source-plugin-3.5.0/
+            // src/main/java/org/apache/maven/plugins/source/AbstractSourceJarMojo.java#L305
+            return String.format("%s-%s", a.getClassifier(), SOURCES_CLASSIFIER);
+        } else {
+            return SOURCES_CLASSIFIER;
+        }
+    }
 }
